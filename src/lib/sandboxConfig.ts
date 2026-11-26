@@ -39,6 +39,7 @@ export interface SandboxConfig {
   TEST_MODE: TestMode
   PISP_CALLBACK_ENDPOINT?: string
   DFSP_CALLBACK_ENDPOINT?: string
+  ADMIN_ENDPOINT?: string
 }
 
 const ROOT = 'ML_TESTING_TOOLKIT_CONFIG'
@@ -64,7 +65,11 @@ export const messages = {
   missingCallbackEndpoint: (mode: TestMode, key: CallbackEndpointKey): string =>
     `${ROOT}.${key} is required when ${ROOT}.TEST_MODE is ${mode}. Set it to the URL this service should forward PUT callbacks to, for example http://host.docker.internal:3000.`,
   invalidCallbackEndpoint: (key: CallbackEndpointKey, value: unknown): string =>
-    `${ROOT}.${key} must be an absolute http or https URL, got ${format(value)}.`
+    `${ROOT}.${key} must be an absolute http or https URL, got ${format(value)}.`,
+  missingAdminEndpoint: (mode: TestMode): string =>
+    `${ROOT}.ADMIN_ENDPOINT is required when ${ROOT}.TEST_MODE is ${mode}. Set it to the testing toolkit's admin API, for example http://mojaloop-testing-toolkit:5050.`,
+  invalidAdminEndpoint: (value: unknown): string =>
+    `${ROOT}.ADMIN_ENDPOINT must be an absolute http or https URL, got ${format(value)}.`
 }
 
 const isTestMode = (value: unknown): value is TestMode =>
@@ -116,6 +121,17 @@ export const validateSandboxConfig = (raw: unknown): SandboxConfig | undefined =
       throw new Error(messages.invalidCallbackEndpoint(requiredKey, endpoint))
     }
     validated[requiredKey] = endpoint
+  }
+
+  if (testMode === 'PISP') {
+    const adminEndpoint = provided['ADMIN_ENDPOINT']
+    if (isBlank(adminEndpoint)) {
+      throw new Error(messages.missingAdminEndpoint(testMode))
+    }
+    if (!isAbsoluteHttpUrl(adminEndpoint)) {
+      throw new Error(messages.invalidAdminEndpoint(adminEndpoint))
+    }
+    validated.ADMIN_ENDPOINT = adminEndpoint
   }
 
   return validated

@@ -34,6 +34,7 @@ import {
 } from '../../../src/lib/sandboxConfig'
 
 const PLACEHOLDER = 'http://<pisp-specified-callback-endpoint>:<port-number>'
+const ADMIN_ENDPOINT = 'http://mojaloop-testing-toolkit:5050'
 
 describe('sandboxConfig', () => {
   describe('exported vocabulary', () => {
@@ -96,19 +97,34 @@ describe('sandboxConfig', () => {
     })
 
     it.each(['http://host.docker.internal:3000', 'https://pisp.example/callbacks'])('accepts %p', (endpoint) => {
-      expect(validateSandboxConfig({ TEST_MODE: 'PISP', PISP_CALLBACK_ENDPOINT: endpoint }))
-        .toEqual({ TEST_MODE: 'PISP', PISP_CALLBACK_ENDPOINT: endpoint })
+      expect(validateSandboxConfig({ TEST_MODE: 'PISP', PISP_CALLBACK_ENDPOINT: endpoint, ADMIN_ENDPOINT }))
+        .toEqual({ TEST_MODE: 'PISP', PISP_CALLBACK_ENDPOINT: endpoint, ADMIN_ENDPOINT })
     })
 
     it('ignores the DFSP endpoint the mode does not use', () => {
       const raw = {
         TEST_MODE: 'PISP',
         PISP_CALLBACK_ENDPOINT: 'http://host.docker.internal:3000',
-        DFSP_CALLBACK_ENDPOINT: 'http://<dfsp-specified-callback-endpoint>:<port-number>'
+        DFSP_CALLBACK_ENDPOINT: 'http://<dfsp-specified-callback-endpoint>:<port-number>',
+        ADMIN_ENDPOINT
       }
 
       expect(validateSandboxConfig(raw))
-        .toEqual({ TEST_MODE: 'PISP', PISP_CALLBACK_ENDPOINT: 'http://host.docker.internal:3000' })
+        .toEqual({ TEST_MODE: 'PISP', PISP_CALLBACK_ENDPOINT: 'http://host.docker.internal:3000', ADMIN_ENDPOINT })
+    })
+
+    it.each([undefined, null, ''])('requires the toolkit admin endpoint, given %p', (adminEndpoint) => {
+      const raw = { TEST_MODE: 'PISP', PISP_CALLBACK_ENDPOINT: 'http://host.docker.internal:3000', ADMIN_ENDPOINT: adminEndpoint }
+
+      expect(() => validateSandboxConfig(raw))
+        .toThrow(/ADMIN_ENDPOINT is required when ML_TESTING_TOOLKIT_CONFIG.TEST_MODE is PISP/)
+    })
+
+    it.each(['mojaloop-testing-toolkit:5050', 'ftp://toolkit.example', 5050])('rejects the toolkit admin endpoint %p', (adminEndpoint) => {
+      const raw = { TEST_MODE: 'PISP', PISP_CALLBACK_ENDPOINT: 'http://host.docker.internal:3000', ADMIN_ENDPOINT: adminEndpoint }
+
+      expect(() => validateSandboxConfig(raw))
+        .toThrow(/ADMIN_ENDPOINT must be an absolute http or https URL/)
     })
   })
 
