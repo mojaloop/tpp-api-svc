@@ -93,7 +93,7 @@
       "joi": "18.3.2"
     },
     "ansi-regex": "5.0.1",
-    "cross-spawn": "7.0.6",
+    "cross-spawn": "7.1.2",
     "jsonpath-plus": "10.3.0",
     "jsonpointer": "5.0.0",
     "jsonwebtoken": "9.0.0",
