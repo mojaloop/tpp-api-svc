@@ -94,6 +94,9 @@
     },
     "ansi-regex": "5.0.1",
     "cross-spawn": "7.1.2",
+    "audit-ci": {
+      "cross-spawn": "8.0.0"
+    },
     "jsonpath-plus": "10.3.0",
     "jsonpointer": "5.0.0",
     "jsonwebtoken": "9.0.0",
