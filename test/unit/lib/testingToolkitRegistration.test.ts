@@ -27,7 +27,7 @@
  ******/
 'use strict'
 
-import { messages, registerPispCallbackEndpoint } from '../../../src/lib/testingToolkitRegistration'
+import { DEFAULT_RETRY, messages, registerPispCallbackEndpoint } from '../../../src/lib/testingToolkitRegistration'
 
 const { Request } = require('@mojaloop/central-services-shared').Util
 
@@ -38,6 +38,7 @@ const SANDBOX_CONFIG = {
   PISP_CALLBACK_ENDPOINT: 'http://host.docker.internal:3000',
   ADMIN_ENDPOINT: 'http://mojaloop-testing-toolkit:5050'
 }
+const NO_RETRY = { attempts: 1, intervalMs: 0 }
 const STORED_USER_CONFIG = {
   CALLBACK_ENDPOINT: 'http://localhost:4040',
   FSPID: 'dfspa',
@@ -94,8 +95,8 @@ describe('testingToolkitRegistration', () => {
   it('names the toolkit URL when the toolkit cannot be reached', async () => {
     sendRequest.mockRejectedValueOnce(new Error('connect ECONNREFUSED'))
 
-    await expect(registerPispCallbackEndpoint(SANDBOX_CONFIG, HUB_NAME))
-      .rejects.toThrow(messages.registrationFailed(USER_CONFIG_URL, 'connect ECONNREFUSED'))
+    await expect(registerPispCallbackEndpoint(SANDBOX_CONFIG, HUB_NAME, NO_RETRY))
+      .rejects.toThrow(messages.registrationFailed(USER_CONFIG_URL, 1, 'connect ECONNREFUSED'))
   })
 
   it('accepts an admin endpoint with a trailing slash', async () => {
@@ -114,7 +115,52 @@ describe('testingToolkitRegistration', () => {
       .mockResolvedValueOnce({ data: { runtime: STORED_USER_CONFIG, stored: STORED_USER_CONFIG } })
       .mockRejectedValueOnce(new Error('Request failed with status code 422'))
 
-    await expect(registerPispCallbackEndpoint(SANDBOX_CONFIG, HUB_NAME))
-      .rejects.toThrow(messages.registrationFailed(USER_CONFIG_URL, 'Request failed with status code 422'))
+    await expect(registerPispCallbackEndpoint(SANDBOX_CONFIG, HUB_NAME, NO_RETRY))
+      .rejects.toThrow(messages.registrationFailed(USER_CONFIG_URL, 1, 'Request failed with status code 422'))
+  })
+
+  it('registers once the toolkit answers after an earlier attempt fails', async () => {
+    sendRequest
+      .mockRejectedValueOnce(new Error('connect ECONNREFUSED'))
+      .mockResolvedValueOnce({ data: { stored: STORED_USER_CONFIG } })
+      .mockResolvedValueOnce({ data: { status: 'OK' } })
+
+    await registerPispCallbackEndpoint(SANDBOX_CONFIG, HUB_NAME, { attempts: 3, intervalMs: 0 })
+
+    expect(sendRequest).toHaveBeenCalledTimes(3)
+    expect(sendRequest).toHaveBeenLastCalledWith(expect.objectContaining({
+      method: 'PUT',
+      payload: { ...STORED_USER_CONFIG, CALLBACK_ENDPOINT: 'http://host.docker.internal:3000' }
+    }))
+  })
+
+  it('gives up after the last attempt', async () => {
+    sendRequest.mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    await expect(registerPispCallbackEndpoint(SANDBOX_CONFIG, HUB_NAME, { attempts: 3, intervalMs: 0 }))
+      .rejects.toThrow(messages.registrationFailed(USER_CONFIG_URL, 3, 'connect ECONNREFUSED'))
+    expect(sendRequest).toHaveBeenCalledTimes(3)
+  })
+
+  it('retries every 2 seconds for up to 60 seconds by default', async () => {
+    jest.useFakeTimers()
+    try {
+      sendRequest
+        .mockRejectedValueOnce(new Error('connect ECONNREFUSED'))
+        .mockResolvedValueOnce({ data: { stored: STORED_USER_CONFIG } })
+        .mockResolvedValueOnce({ data: { status: 'OK' } })
+
+      const registration = registerPispCallbackEndpoint(SANDBOX_CONFIG, HUB_NAME)
+
+      await jest.advanceTimersByTimeAsync(1999)
+      expect(sendRequest).toHaveBeenCalledTimes(1)
+
+      await jest.advanceTimersByTimeAsync(1)
+      await registration
+      expect(sendRequest).toHaveBeenCalledTimes(3)
+      expect(DEFAULT_RETRY.attempts * DEFAULT_RETRY.intervalMs).toBe(60000)
+    } finally {
+      jest.useRealTimers()
+    }
   })
 })

@@ -35,12 +35,25 @@ const { Request, HeaderValidation } = require('@mojaloop/central-services-shared
 const USER_CONFIG_PATH = '/api/config/user'
 const TOOLKIT_NAME = 'ml-testing-toolkit'
 
-export const messages = {
-  registrationFailed: (url: string, reason: string): string =>
-    `Could not register ML_TESTING_TOOLKIT_CONFIG.PISP_CALLBACK_ENDPOINT with the testing toolkit at ${url}: ${reason}`
+export interface RetryOptions {
+  attempts: number
+  intervalMs: number
 }
 
-export const registerPispCallbackEndpoint = async (sandboxConfig: SandboxConfig | undefined, hubName: string): Promise<void> => {
+export const DEFAULT_RETRY: RetryOptions = { attempts: 30, intervalMs: 2000 }
+
+export const messages = {
+  registrationFailed: (url: string, attempts: number, reason: string): string =>
+    `Could not register ML_TESTING_TOOLKIT_CONFIG.PISP_CALLBACK_ENDPOINT with the testing toolkit at ${url} after ${attempts} attempts: ${reason}`
+}
+
+const wait = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms))
+
+export const registerPispCallbackEndpoint = async (
+  sandboxConfig: SandboxConfig | undefined,
+  hubName: string,
+  retry: RetryOptions = DEFAULT_RETRY
+): Promise<void> => {
   if (sandboxConfig?.TEST_MODE !== 'PISP') {
     return
   }
@@ -56,13 +69,25 @@ export const registerPispCallbackEndpoint = async (sandboxConfig: SandboxConfig 
     hubNameRegex: HeaderValidation.getHubNameRegex(hubName)
   })
 
-  try {
+  const register = async (): Promise<void> => {
     const current = await toolkitRequest(Enum.Http.RestMethods.GET)
     await toolkitRequest(Enum.Http.RestMethods.PUT, {
       ...current.data.stored,
       CALLBACK_ENDPOINT: sandboxConfig.PISP_CALLBACK_ENDPOINT
     })
-  } catch (error) {
-    throw new Error(messages.registrationFailed(url, (error as Error).message))
   }
+
+  const registerFrom = async (attempt: number): Promise<void> => {
+    try {
+      await register()
+    } catch (error) {
+      if (attempt >= retry.attempts) {
+        throw new Error(messages.registrationFailed(url, attempt, (error as Error).message))
+      }
+      await wait(retry.intervalMs)
+      await registerFrom(attempt + 1)
+    }
+  }
+
+  await registerFrom(1)
 }
