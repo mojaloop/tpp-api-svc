@@ -94,9 +94,6 @@
     },
     "ansi-regex": "5.0.1",
     "cross-spawn": "7.1.2",
-    "audit-ci": {
-      "cross-spawn": "8.0.0"
-    },
     "jsonpath-plus": "10.3.0",
     "jsonpointer": "5.0.0",
     "jsonwebtoken": "9.0.0",
@@ -152,7 +149,7 @@
     "@types/jest": "30.0.0",
     "@types/node": "^26.6.12",
     "@types/sinon": "^22.0.2",
-    "audit-ci": "^8.0.0",
+    "audit-ci": "^7.1.1",
     "babel-jest": "^30.5.2",
     "get-port": "5.1.1",
     "jest": "^30.5.2",
