@@ -140,7 +140,9 @@
     },
     "openapi-backend": {
       "js-yaml": "5.4.3"
-    }
+    },
+    "semver@^5": "5.7.3",
+    "semver@^6": "6.3.2"
   },
   "devDependencies": {
     "@babel/core": "^8.1.8",
