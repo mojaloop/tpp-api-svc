@@ -70,6 +70,7 @@ jest.mock('../../src/lib/testingToolkitRegistration', () => ({
 
 const { initialize } = require('../../src/server')
 const Config = require('../../src/lib/config')
+const Metrics = require('@mojaloop/central-services-metrics')
 
 describe('server', () => {
   afterEach(() => {
@@ -100,6 +101,17 @@ describe('server', () => {
       await initialize(3000)
 
       expect(mockRegisterPispCallbackEndpoint).toHaveBeenCalledWith(Config.ML_TESTING_TOOLKIT_CONFIG, Config.HUB_NAME)
+    })
+
+    it('sets up metrics before registering with the toolkit', async () => {
+      Metrics.setup.mockClear()
+
+      await initialize(3000)
+
+      const [setupOrder] = Metrics.setup.mock.invocationCallOrder
+      const [registrationOrder] = mockRegisterPispCallbackEndpoint.mock.invocationCallOrder
+
+      expect(setupOrder).toBeLessThan(registrationOrder ?? 0)
     })
 
     it('does not start the server when the registration fails', async () => {

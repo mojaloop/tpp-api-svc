@@ -89,11 +89,11 @@ const initializeInstrumentation = () => {
 }
 
 const initialize = async (port = Config.PORT) => {
+  initializeInstrumentation()
   await registerPispCallbackEndpoint(Config.ML_TESTING_TOOLKIT_CONFIG, Config.HUB_NAME)
   const server = await createServer(port)
   Logger.info(`Server running on ${server.info.host}:${server.info.port}`)
   await Endpoints.initializeCache(Config.ENDPOINT_CACHE_CONFIG, { hubName: Config.HUB_NAME, hubNameRegex })
-  initializeInstrumentation()
   return server
 }
 
