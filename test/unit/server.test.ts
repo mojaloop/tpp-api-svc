@@ -24,6 +24,7 @@
 
  - Shashikant Hirugade <shashi.mojaloop@gmail.com>
  - Ernest Tan <ernesttanjianyu@gmail.com>
+ - Paul Tsai <paul@socialcashier.com>
 
  --------------
  ******/
@@ -62,11 +63,19 @@ jest.mock('@hapi/hapi', () => ({
   }))
 }))
 
+const mockRegisterPispCallbackEndpoint = jest.fn()
+jest.mock('../../src/lib/testingToolkitRegistration', () => ({
+  registerPispCallbackEndpoint: (...args: unknown[]) => mockRegisterPispCallbackEndpoint(...args)
+}))
+
 const { initialize } = require('../../src/server')
+const Config = require('../../src/lib/config')
+const Metrics = require('@mojaloop/central-services-metrics')
 
 describe('server', () => {
   afterEach(() => {
     mockStart.mockClear()
+    mockRegisterPispCallbackEndpoint.mockClear()
   })
 
   describe('initialize', () => {
@@ -86,6 +95,30 @@ describe('server', () => {
 
       // Assert
       expect(mockStart).toHaveBeenCalled()
+    })
+
+    it('registers the PISP callback endpoint with the toolkit', async () => {
+      await initialize(3000)
+
+      expect(mockRegisterPispCallbackEndpoint).toHaveBeenCalledWith(Config.ML_TESTING_TOOLKIT_CONFIG, Config.HUB_NAME)
+    })
+
+    it('sets up metrics before registering with the toolkit', async () => {
+      Metrics.setup.mockClear()
+
+      await initialize(3000)
+
+      const [setupOrder] = Metrics.setup.mock.invocationCallOrder
+      const [registrationOrder] = mockRegisterPispCallbackEndpoint.mock.invocationCallOrder
+
+      expect(setupOrder).toBeLessThan(registrationOrder ?? 0)
+    })
+
+    it('does not start the server when the registration fails', async () => {
+      mockRegisterPispCallbackEndpoint.mockRejectedValueOnce(new Error('toolkit unreachable'))
+
+      await expect(initialize(3000)).rejects.toThrow('toolkit unreachable')
+      expect(mockStart).not.toHaveBeenCalled()
     })
   })
 })
