@@ -26,28 +26,29 @@
  - Shashikant Hirugade <shashi.mojaloop@gmail.com>
 
  - Ernest Tan <ernesttanjianyu@gmail.com>
+ - Justin Theodorus <justin.theodorus@gmail.com>
 
  --------------
  ******/
 'use strict'
 
-import Path from 'path';
-import { type Server, type Request, type ResponseToolkit } from '@hapi/hapi';
-import { Util } from '@mojaloop/central-services-shared';
-import { type Span } from '@mojaloop/event-sdk';
-import Plugins from '../../src/plugins';
-import Handlers from '../../src/handlers';
-import { type ProtocolVersions } from './types';
+import Path from 'path'
+import { type Server, type Request, type ResponseToolkit } from '@hapi/hapi'
+import { Util } from '@mojaloop/central-services-shared'
+import { type Span } from '@mojaloop/event-sdk'
+import Plugins from '../../src/plugins'
+import Handlers from '../../src/handlers'
+import { type ProtocolVersions } from './types'
 
 // @mojaloop/event-sdk exposes Tracer as a top-level export, which a default
 // import resolves to `undefined` under this babel/CJS interop. Require it for
 // the runtime value (matches src/handlers/tppAccountsRequest.ts); the Span type
 // comes from the type-only import above.
-const EventSdk = require('@mojaloop/event-sdk');
-const OpenapiBackend = Util.OpenapiBackend;
+const EventSdk = require('@mojaloop/event-sdk')
+const OpenapiBackend = Util.OpenapiBackend
 
-const destinationFsp = 'dfsp2';
-const sourceFsp = 'dfsp1';
+const destinationFsp = 'dfsp2'
+const sourceFsp = 'dfsp1'
 
 /**
  * @function defaultHeaders

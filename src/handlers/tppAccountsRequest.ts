@@ -28,8 +28,8 @@
  --------------
  ******/
 'use strict'
-import { Enum } from '@mojaloop/central-services-shared';
-import { type ResponseToolkit } from '@hapi/hapi';
+import { Enum } from '@mojaloop/central-services-shared'
+import { type ResponseToolkit } from '@hapi/hapi'
 import { type Context } from 'openapi-backend'
 import { forwardTppAccountsRequest } from '../domain/tppAccountsRequest'
 import { type TraceableRequest } from '../lib/types'
@@ -59,7 +59,7 @@ module.exports = {
       'Post tpp accounts request',
       ['success']
     ).startTimer()
-    const span = request.span;
+    const span = request.span
     try {
       const tags = LibUtil.getSpanTags(request, Enum.Events.Event.Type.THIRDPARTY, Enum.Events.Event.Action.POST)
       span.setTags(tags)
