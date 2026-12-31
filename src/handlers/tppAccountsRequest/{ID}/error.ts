@@ -23,14 +23,19 @@
  - Name Surname <name.surname@mojaloop.io>
 
  - Shashikant Hirugade <shashi.mojaloop@gmail.com>
+ - Justin Theodorus <justin.theodorus@gmail.com>
 
  --------------
  ******/
 'use strict'
 
+import { type ResponseToolkit } from '@hapi/hapi'
+import { type Context } from 'openapi-backend'
+import { forwardTppAccountsRequestError } from '../../../domain/tppAccountsRequest'
+import { type TraceableRequest } from '../../../lib/types'
+
 const EventSdk = require('@mojaloop/event-sdk')
 const Enum = require('@mojaloop/central-services-shared').Enum
-const tppAccountsRequest = require('../../../domain/tppAccountsRequest')
 const LibUtil = require('../../../lib/util')
 const ErrorHandler = require('@mojaloop/central-services-error-handling')
 const Logger = require('@mojaloop/central-services-logger')
@@ -47,7 +52,7 @@ module.exports = {
      * produces: application/json
      * responses: 200, 400, 401, 403, 404, 405, 406, 501, 503
      */
-  put: async (context, request, h) => {
+  put: async (_context: Context, request: TraceableRequest, h: ResponseToolkit) => {
     const histTimerEnd = Metrics.getHistogram(
       'tpp_accounts_requests_error_put',
       'Put tpp account Request error by Id',
@@ -61,7 +66,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppAccountsRequest.forwardTppAccountsRequestError(request.headers, request.headers['fspiop-destination'], Enum.EndPoints.FspEndpointTemplates.TPP_ACCOUNTS_REQUEST_PUT_ERROR, Enum.Http.RestMethods.PUT, request.params.ID, request.payload, span).catch(err => {
+      forwardTppAccountsRequestError(request.headers, request.headers['fspiop-destination'], Enum.EndPoints.FspEndpointTemplates.TPP_ACCOUNTS_REQUEST_PUT_ERROR, Enum.Http.RestMethods.PUT, request.params.ID, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppAccountsRequestError takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppAccountsRequestError: ${LibUtil.getStackOrInspect(err)}`)
       })

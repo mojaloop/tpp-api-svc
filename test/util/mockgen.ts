@@ -25,6 +25,7 @@
  - Shashikant Hirugade <shashi.mojaloop@gmail.com>
 
  - Ernest Tan <ernesttanjianyu@gmail.com>
+ - Justin Theodorus <justin.theodorus@gmail.com>
  --------------
  ******/
 
@@ -36,8 +37,8 @@
 // TODO: restore a plain typed import once the package publishes its own types.
 const { OpenApiMockGenerator } = require('@mojaloop/ml-testing-toolkit-shared-lib') as {
   OpenApiMockGenerator: new () => OpenApiMockGen
-};
-import { type ProtocolVersions } from './types';
+}
+import { type ProtocolVersions } from './types'
 
 /**
  * A json-schema-faker reference override. Always carries an `id`; the remaining
@@ -73,42 +74,42 @@ interface OpenApiMockGen {
  * Mock Span
  */
 class Span {
-  isFinished: boolean;
+  isFinished: boolean
 
   constructor () {
-    this.isFinished = false;
+    this.isFinished = false
   }
 
   audit () {
-    return jest.fn();
+    return jest.fn()
   }
 
   error () {
-    return jest.fn();
+    return jest.fn()
   }
 
   finish () {
-    return jest.fn();
+    return jest.fn()
   }
 
   debug () {
-    return jest.fn();
+    return jest.fn()
   }
 
   info () {
-    return jest.fn();
+    return jest.fn()
   }
 
   getChild () {
-    return new Span();
+    return new Span()
   }
 }
 
 const mockSpan = () => {
-  return new Span();
+  return new Span()
 }
 
-let openApiMockGenerator: OpenApiMockGen | undefined;
+let openApiMockGenerator: OpenApiMockGen | undefined
 
 // Factory generator for OpenApiRequestGenerator singleton
 const init = async () => {

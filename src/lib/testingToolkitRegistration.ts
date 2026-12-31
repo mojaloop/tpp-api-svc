@@ -23,6 +23,7 @@
  - Name Surname <name.surname@mojaloop.io>
 
  - Paul Tsai <paul@socialcashier.com>
+ - Justin Theodorus <justin.theodorus@gmail.com>
  --------------
  ******/
 'use strict'
@@ -82,7 +83,7 @@ export const registerPispCallbackEndpoint = async (
       await register()
     } catch (error) {
       if (attempt >= retry.attempts) {
-        throw new Error(messages.registrationFailed(url, attempt, (error as Error).message))
+        throw new Error(messages.registrationFailed(url, attempt, (error as Error).message), { cause: error })
       }
       await wait(retry.intervalMs)
       await registerFrom(attempt + 1)

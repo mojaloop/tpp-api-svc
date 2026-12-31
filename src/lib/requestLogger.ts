@@ -43,7 +43,7 @@ const logResponse = function (request: Request): void {
     let response: string | undefined
     try {
       response = JSON.stringify(source)
-    } catch (e) {
+    } catch {
       response = Util.inspect(source)
     }
     if (!response) {

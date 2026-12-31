@@ -25,6 +25,7 @@
  - Shashikant Hirugade <shashi.mojaloop@gmail.com>
  - Ernest Tan <ernesttanjianyu@gmail.com>
  - Paul Tsai <paul@socialcashier.com>
+ - Justin Theodorus <justin.theodorus@gmail.com>
  --------------
  ******/
 'use strict'
@@ -63,7 +64,7 @@ describe('Config tests', () => {
     try {
       Config = jest.requireActual<ConfigModule>(configImport)
       isSuccess = true
-    } catch (e) {
+    } catch {
       isSuccess = false
     }
 
@@ -85,7 +86,7 @@ describe('Config tests', () => {
     try {
       Config = jest.requireActual<ConfigModule>(configImport)
       isSuccess = true
-    } catch (e) {
+    } catch {
       isSuccess = false
     }
 

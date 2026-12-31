@@ -2,7 +2,7 @@ coverage/
 test/
 node_modules/
 .dockerignore
-.eslintignore
+eslint.config.mjs
 .git/
 .gitignore
 api.Dockerfile

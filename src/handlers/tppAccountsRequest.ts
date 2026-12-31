@@ -23,27 +23,23 @@
  - Name Surname <name.surname@mojaloop.io>
 
  - Shashikant Hirugade <shashi.mojaloop@gmail.com>
+ - Justin Theodorus <justin.theodorus@gmail.com>
 
  --------------
  ******/
 'use strict'
-import { Enum } from '@mojaloop/central-services-shared';
-import { 
-  type Request,
-  type ResponseToolkit
-} from '@hapi/hapi';
-import {
-  type Span
-} from '@mojaloop/event-sdk';
+import { Enum } from '@mojaloop/central-services-shared'
+import { type ResponseToolkit } from '@hapi/hapi'
+import { type Context } from 'openapi-backend'
+import { forwardTppAccountsRequest } from '../domain/tppAccountsRequest'
+import { type TraceableRequest } from '../lib/types'
 
 const EventSdk = require('@mojaloop/event-sdk')
 const ErrorHandler = require('@mojaloop/central-services-error-handling')
 const Logger = require('@mojaloop/central-services-logger')
 const Metrics = require('@mojaloop/central-services-metrics')
-const tppAccountsRequest = require('../domain/tppAccountsRequest')
 const LibUtil = require('../lib/util')
 
-type TraceableRequest = Request & { span: Span }
 /**
  * Operations on /tppAccountsRequest
  */
@@ -57,13 +53,13 @@ module.exports = {
    * produces: application/json
    * responses: 202, 400, 401, 403, 404, 405, 406, 501, 503
    */
-  post: async (_context: any, request: TraceableRequest, h: ResponseToolkit) => {
+  post: async (_context: Context, request: TraceableRequest, h: ResponseToolkit) => {
     const histTimerEnd = Metrics.getHistogram(
       'tpp_accounts_requests_post',
       'Post tpp accounts request',
       ['success']
     ).startTimer()
-    const span = request.span;
+    const span = request.span
     try {
       const tags = LibUtil.getSpanTags(request, Enum.Events.Event.Type.THIRDPARTY, Enum.Events.Event.Action.POST)
       span.setTags(tags)
@@ -71,8 +67,8 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppAccountsRequest.forwardTppAccountsRequest(
-        (<any> Enum.EndPoints.FspEndpointTemplates).TPP_ACCOUNTS_REQUEST_POST,
+      forwardTppAccountsRequest(
+        Enum.EndPoints.FspEndpointTemplates.TPP_ACCOUNTS_REQUEST_POST,
         request.headers,
         Enum.Http.RestMethods.POST,
         request.params,
