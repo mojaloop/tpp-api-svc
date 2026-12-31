@@ -32,6 +32,7 @@
 
 import { type ResponseToolkit } from '@hapi/hapi'
 import { type Context } from 'openapi-backend'
+import { forwardTppConsentRequests } from '../../domain/tppConsentRequests'
 import { type TraceableRequest } from '../../lib/types'
 
 const EventSdk = require('@mojaloop/event-sdk')
@@ -39,7 +40,6 @@ const Enum = require('@mojaloop/central-services-shared').Enum
 const ErrorHandler = require('@mojaloop/central-services-error-handling')
 const Logger = require('@mojaloop/central-services-logger')
 const Metrics = require('@mojaloop/central-services-metrics')
-const tppConsentRequests = require('../../domain/tppConsentRequests')
 const LibUtil = require('../../lib/util')
 
 /**
@@ -67,7 +67,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppConsentRequests.forwardTppConsentRequests(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_GET, request.headers, Enum.Http.RestMethods.GET, request.params, request.payload, span).catch((err: Error) => {
+      forwardTppConsentRequests(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_GET, request.headers, Enum.Http.RestMethods.GET, request.params, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppConsentRequests takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppConsentRequests: ${LibUtil.getStackOrInspect(err)}`)
       })
@@ -101,7 +101,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppConsentRequests.forwardTppConsentRequests(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_PUT, request.headers, Enum.Http.RestMethods.PUT, request.params, request.payload, span).catch((err: Error) => {
+      forwardTppConsentRequests(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_PUT, request.headers, Enum.Http.RestMethods.PUT, request.params, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppConsentRequests takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppConsentRequests: ${LibUtil.getStackOrInspect(err)}`)
       })
@@ -135,7 +135,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppConsentRequests.forwardTppConsentRequests(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_PATCH, request.headers, Enum.Http.RestMethods.PATCH, request.params, request.payload, span).catch((err: Error) => {
+      forwardTppConsentRequests(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_PATCH, request.headers, Enum.Http.RestMethods.PATCH, request.params, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppConsentRequests takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppConsentRequests: ${LibUtil.getStackOrInspect(err)}`)
       })

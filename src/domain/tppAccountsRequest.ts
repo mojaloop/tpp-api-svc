@@ -164,7 +164,7 @@ const forwardTppAccountsRequestError = async (headers: FspiopHeaders, to: string
   }
 }
 
-module.exports = {
+export {
   forwardTppAccountsRequest,
   forwardTppAccountsRequestError
 }

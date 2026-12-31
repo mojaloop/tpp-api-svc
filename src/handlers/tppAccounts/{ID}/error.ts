@@ -31,11 +31,11 @@
 
 import { type ResponseToolkit } from '@hapi/hapi'
 import { type Context } from 'openapi-backend'
+import { forwardTppAccountsError } from '../../../domain/tppAccounts'
 import { type TraceableRequest } from '../../../lib/types'
 
 const EventSdk = require('@mojaloop/event-sdk')
 const Enum = require('@mojaloop/central-services-shared').Enum
-const tppAccounts = require('../../../domain/tppAccounts')
 const LibUtil = require('../../../lib/util')
 const ErrorHandler = require('@mojaloop/central-services-error-handling')
 const Logger = require('@mojaloop/central-services-logger')
@@ -66,7 +66,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppAccounts.forwardTppAccountsError(request.headers, request.headers['fspiop-destination'], Enum.EndPoints.FspEndpointTemplates.TPP_ACCOUNTS_PUT_ERROR, Enum.Http.RestMethods.PUT, request.params.ID, request.payload, span).catch((err: Error) => {
+      forwardTppAccountsError(request.headers, request.headers['fspiop-destination'], Enum.EndPoints.FspEndpointTemplates.TPP_ACCOUNTS_PUT_ERROR, Enum.Http.RestMethods.PUT, request.params.ID, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppAccountsError takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppAccountsError: ${LibUtil.getStackOrInspect(err)}`)
       })

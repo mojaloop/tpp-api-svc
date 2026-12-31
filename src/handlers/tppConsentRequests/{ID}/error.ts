@@ -34,7 +34,7 @@
 import { type ResponseToolkit } from '@hapi/hapi'
 import { type Context } from 'openapi-backend'
 import { forwardTppConsentRequestsError } from '../../../domain/tppConsentRequests'
-import { type FspiopHeaders, type TraceableRequest } from '../../../lib/types'
+import { type TraceableRequest } from '../../../lib/types'
 
 const EventSdk = require('@mojaloop/event-sdk')
 const Enum = require('@mojaloop/central-services-shared').Enum
@@ -61,7 +61,6 @@ module.exports = {
       ['success']
     ).startTimer()
     const span = request.span
-    const headers = request.headers as FspiopHeaders
     try {
       const tags = LibUtil.getSpanTags(request, Enum.Events.Event.Type.THIRDPARTY, Enum.Events.Event.Action.PUT)
       span.setTags(tags)
@@ -69,7 +68,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      forwardTppConsentRequestsError(headers, headers['fspiop-destination'], Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_PUT_ERROR, Enum.Http.RestMethods.PUT, request.params['ID'] as string, request.payload, span).catch((err: Error) => {
+      forwardTppConsentRequestsError(request.headers, request.headers['fspiop-destination'], Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_PUT_ERROR, Enum.Http.RestMethods.PUT, request.params.ID, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppConsentRequests takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppConsentRequests: ${LibUtil.getStackOrInspect(err)}`)
       })
