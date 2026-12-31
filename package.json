@@ -65,7 +65,7 @@
   "dependencies": {
     "@hapi/boom": "10.0.1",
     "@hapi/good": "9.0.1",
-    "@hapi/hapi": "21.4.14",
+    "@hapi/hapi": "21.4.15",
     "@hapi/inert": "7.1.3",
     "@hapi/vision": "7.0.3",
     "@mojaloop/central-services-error-handling": "13.2.2",
@@ -74,8 +74,8 @@
     "@mojaloop/central-services-metrics": "12.8.10",
     "@mojaloop/central-services-shared": "21.0.0",
     "@mojaloop/event-sdk": "14.8.8",
-    "ajv": "8.20.0",
-    "ajv-keywords": "5.1.0",
+    "ajv": "8.21.0",
+    "ajv-keywords": "5.2.0",
     "blipp": "4.0.2",
     "commander": "15.1.0",
     "docdash": "2.0.2",
@@ -88,7 +88,7 @@
   "overrides": {
     "form-data": "4.0.6",
     "on-headers": "1.1.0",
-    "glob": "14.0.6",
+    "glob": "15.0.14",
     "hapi-swagger": {
       "joi": "18.3.2"
     },
@@ -108,21 +108,21 @@
       "swagger2openapi": "7.0.8"
     },
     "yargs-parser": "21.1.1",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "fast-uri": "3.1.9",
-    "mysql2": "3.23.1",
+    "mysql2": "3.25.0",
     "browserslist": "4.28.7",
     "baseline-browser-mapping": "2.11.0",
     "@mojaloop/ml-testing-toolkit-shared-lib": {
-      "ajv": "8.20.0"
+      "ajv": "8.21.0"
     },
     "markdown-it": "14.3.3",
     "lodash": "4.18.1",
     "convict": "6.2.5",
     "protobufjs": "7.6.6",
-    "@babel/core": "^8.1.8",
-    "@grpc/grpc-js": "1.14.5",
-    "axios": "1.20.0",
+    "@babel/core": "^8.1.9",
+    "@grpc/grpc-js": "1.14.6",
+    "axios": "1.22.0",
     "immutable": "5.1.9",
     "follow-redirects": "1.16.3",
     "qs": "6.16.2",
@@ -133,7 +133,7 @@
       "joi": "18.3.2"
     },
     "test-exclude": {
-      "minimatch": "11.0.9"
+      "minimatch": "11.0.25"
     },
     "openapi-backend": {
       "js-yaml": "5.4.3"
@@ -142,7 +142,7 @@
     "semver@^6": "6.3.2"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.8",
+    "@babel/core": "^8.1.9",
     "@babel/preset-env": "^8.1.5",
     "@babel/preset-typescript": "^8.1.8",
     "@mojaloop/ml-testing-toolkit-shared-lib": "14.3.4",
@@ -158,11 +158,12 @@
     "license-checker": "25.0.1",
     "npm-audit-resolver": "3.0.0-RC.0",
     "npm-check-updates": "23.1.1",
+    "openapi-backend": "5.26.1",
     "pre-commit": "2.0.0",
     "sinon": "22.1.0",
     "standard": "17.1.2",
     "standard-version": "^9.5.0",
-    "ts-jest": "29.4.15",
+    "ts-jest": "29.4.16",
     "typescript": "5.4.5"
   },
   "nyc": {

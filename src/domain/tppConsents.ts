@@ -153,7 +153,7 @@ const forwardTppConsentsError = async (headers: FspiopHeaders, to: string | unde
   }
 }
 
-module.exports = {
+export {
   forwardTppConsents,
   forwardTppConsentsError
 }

@@ -23,18 +23,23 @@
  - Name Surname <name.surname@mojaloop.io>
 
  - Devarsh Shah <devarshshah2608@gmail.com>
+ - Justin Theodorus <justin.theodorus@gmail.com>
 
  --------------
  ******/
 
 'use strict'
 
+import { type ResponseToolkit } from '@hapi/hapi'
+import { type Context } from 'openapi-backend'
+import { forwardTppConsentRequests } from '../domain/tppConsentRequests'
+import { type TraceableRequest } from '../lib/types'
+
 const EventSdk = require('@mojaloop/event-sdk')
 const Enum = require('@mojaloop/central-services-shared').Enum
 const ErrorHandler = require('@mojaloop/central-services-error-handling')
 const Logger = require('@mojaloop/central-services-logger')
 const Metrics = require('@mojaloop/central-services-metrics')
-const tppConsentRequests = require('../domain/tppConsentRequests')
 const LibUtil = require('../lib/util')
 
 /**
@@ -48,7 +53,7 @@ module.exports = {
    * produces: application/json
    * responses: 202, 400, 401, 403, 404, 405, 406, 501, 503
    */
-  post: async (context, request, h) => {
+  post: async (_context: Context, request: TraceableRequest, h: ResponseToolkit) => {
     const histTimerEnd = Metrics.getHistogram(
       'tpp_consent_requests_post',
       'Post tpp consent request',
@@ -62,7 +67,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppConsentRequests.forwardTppConsentRequests(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_POST, request.headers, Enum.Http.RestMethods.POST, request.params, request.payload, span).catch(err => {
+      forwardTppConsentRequests(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENT_REQUEST_POST, request.headers, Enum.Http.RestMethods.POST, request.params, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppConsentRequests takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppConsentRequests: ${LibUtil.getStackOrInspect(err)}`)
       })

@@ -27,4 +27,15 @@
  --------------
  ******/
 
+import { type Request } from '@hapi/hapi'
+import { type Span } from '@mojaloop/event-sdk'
+
 export type FspiopHeaders = Record<string, string>
+
+interface FspiopRequestRefs {
+  Headers: FspiopHeaders
+  Params: Record<string, string>
+  Payload: object
+}
+
+export type TraceableRequest = Request<FspiopRequestRefs> & { span: Span }
