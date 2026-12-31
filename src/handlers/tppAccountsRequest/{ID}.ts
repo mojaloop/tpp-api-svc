@@ -31,6 +31,7 @@
 
 import { type ResponseToolkit } from '@hapi/hapi'
 import { type Context } from 'openapi-backend'
+import { forwardTppAccountsRequest } from '../../domain/tppAccountsRequest'
 import { type TraceableRequest } from '../../lib/types'
 
 const EventSdk = require('@mojaloop/event-sdk')
@@ -38,7 +39,6 @@ const Enum = require('@mojaloop/central-services-shared').Enum
 const ErrorHandler = require('@mojaloop/central-services-error-handling')
 const Logger = require('@mojaloop/central-services-logger')
 const Metrics = require('@mojaloop/central-services-metrics')
-const tppAccountsRequest = require('../../domain/tppAccountsRequest')
 const LibUtil = require('../../lib/util')
 
 /**
@@ -66,7 +66,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppAccountsRequest.forwardTppAccountsRequest(Enum.EndPoints.FspEndpointTemplates.TPP_ACCOUNTS_REQUEST_GET, request.headers, Enum.Http.RestMethods.GET, request.params, request.payload, span).catch((err: Error) => {
+      forwardTppAccountsRequest(Enum.EndPoints.FspEndpointTemplates.TPP_ACCOUNTS_REQUEST_GET, request.headers, Enum.Http.RestMethods.GET, request.params, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppAccountsRequest takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppAccountsRequest: ${LibUtil.getStackOrInspect(err)}`)
       })
@@ -100,7 +100,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppAccountsRequest.forwardTppAccountsRequest(Enum.EndPoints.FspEndpointTemplates.TPP_ACCOUNTS_REQUEST_PUT, request.headers, Enum.Http.RestMethods.PUT, request.params, request.payload, span).catch((err: Error) => {
+      forwardTppAccountsRequest(Enum.EndPoints.FspEndpointTemplates.TPP_ACCOUNTS_REQUEST_PUT, request.headers, Enum.Http.RestMethods.PUT, request.params, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppAccountsRequest takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppAccountsRequest: ${LibUtil.getStackOrInspect(err)}`)
       })

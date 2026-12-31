@@ -24,6 +24,7 @@
 
  - Devarsh Shah <devarshshah2608@gmail.com>
  - Justin Theodorus <justin.theodorus@gmail.com>
+ - Paul Tsai <paultsai.id@gmail.com>
 
  --------------
  ******/
@@ -31,6 +32,7 @@
 
 import { type ResponseToolkit } from '@hapi/hapi'
 import { type Context } from 'openapi-backend'
+import { forwardTppConsents } from '../../domain/tppConsents'
 import { type TraceableRequest } from '../../lib/types'
 
 const EventSdk = require('@mojaloop/event-sdk')
@@ -38,7 +40,6 @@ const Enum = require('@mojaloop/central-services-shared').Enum
 const ErrorHandler = require('@mojaloop/central-services-error-handling')
 const Logger = require('@mojaloop/central-services-logger')
 const Metrics = require('@mojaloop/central-services-metrics')
-const tppConsents = require('../../domain/tppConsents')
 const LibUtil = require('../../lib/util')
 
 /**
@@ -66,7 +67,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppConsents.forwardTppConsents(Enum.EndPoints.FspEndpointTypes.TPP_CB_URL_CONSENTS_GET, request.headers, Enum.Http.RestMethods.GET, request.params, request.payload, span).catch((err: Error) => {
+      forwardTppConsents(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENTS_GET, request.headers, Enum.Http.RestMethods.GET, request.params, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppConsents takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppConsents: ${LibUtil.getStackOrInspect(err)}`)
       })
@@ -100,7 +101,7 @@ module.exports = {
         headers: request.headers,
         payload: request.payload
       }, EventSdk.AuditEventAction.start)
-      tppConsents.forwardTppConsents(Enum.EndPoints.FspEndpointTypes.TPP_CB_URL_CONSENTS_DELETE, request.headers, Enum.Http.RestMethods.DELETE, request.params, request.payload, span).catch((err: Error) => {
+      forwardTppConsents(Enum.EndPoints.FspEndpointTemplates.TPP_CONSENTS_DELETE, request.headers, Enum.Http.RestMethods.DELETE, request.params, request.payload, span).catch((err: Error) => {
         // Do nothing with the error - forwardTppConsents takes care of async errors
         request.server.log(['error'], `ERROR - forwardTppConsents: ${LibUtil.getStackOrInspect(err)}`)
       })
